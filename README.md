@@ -124,7 +124,7 @@ chaoxing-self-review  ◀──课件────────  chaoxing-homework
 ## 安装
 
 ```bash
-git clone git@github.com:<your-username>/my-workbuddy-skills.git /tmp/wbskills
+git clone git@github.com:tsaosan14-spec/skills.git /tmp/wbskills
 cp -r /tmp/wbskills/chaoxing-* /tmp/wbskills/jwxt-* ~/.workbuddy/skills/
 ```
 
