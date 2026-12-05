@@ -1,0 +1,8 @@
+# 统一按 LF 存库，避免 Windows 下 CRLF 转换把脚本和文档搞乱
+* text=auto eol=lf
+
+# 明确二进制
+*.png binary
+*.jpg binary
+*.ico binary
+*.pyc binary

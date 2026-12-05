@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# 会话与缓存（只应存在于 ~/.workbuddy/cache/）
+session.json
+calendar.json
+homework.json
+config.json
+debug/
+
+# 运行产物
+学习通资料/
+学习通待办/
+课表/
+_review/
+shot*/
+*.ics
+*.bak-*
+待办清单-*.md
+Tiimo-*.txt
+提示词-*.txt
+数据-*.json
+_下载报告.json
+_verify_report.json
+
+# 课件与大纲（体积大，且含他人版权内容）
+*.pptx
+*.ppt
+*.pdf
+*复习大纲.html
+
+# 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
