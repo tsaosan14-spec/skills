@@ -6,7 +6,7 @@
 
 ```
 ├── chaoxing-course-downloader/   学习通课程资料批量下载
-├── chaoxing-homework-sync/       作业 + 考试 → 待办清单 / Tiimo / 日历订阅
+├── chaoxing-homework-sync/       作业 + 考试 → 会自己更新的苹果日历订阅
 ├── chaoxing-self-review/         课件 → 可自学的单文件 HTML 复习大纲
 └── jwxt-schedule-export/         正方教务课表 → .ics + Markdown
 ```
@@ -52,23 +52,24 @@ python scripts/chaoxing_downloader.py download --course 数据结构 --out ./学
 
 支持断点续传，已存在自动跳过。自检 48 项。
 
-### 2. chaoxing-homework-sync · 作业考试 → 待办 / Tiimo / 日历
+### 2. chaoxing-homework-sync · 作业考试 → 苹果日历订阅
 
-抓「未完成作业 + 待参加考试」，连截止时间一起，输出五种形态：
+抓「未完成作业 + 待参加考试」，生成一份**会自己更新的苹果日历**：iPhone 订阅一次，之后每天自动刷新。
 
-| 产物 | 用途 |
-|---|---|
-| `待办清单-*.md` | 人看的，按紧迫度分五档 |
-| `Tiimo-*.txt` | 一天一个文件，整段粘进 Tiimo 的 Co-planner |
-| `日历.ics` | 推订阅源，iPhone 订阅后 Tiimo 自动显示（零操作） |
-| `提示词-*.txt` | 给别的规划 AI 的纯文本提示词 |
-| `数据-*.json` | 机器看的结构化原始数据 |
+```
+hw_sync.py ics --push  →  订阅服务  →  iPhone 系统日历（订阅，只读）
+```
 
-**设计上最有意思的部分**是它迁就了 Tiimo 的实际行为，不是迁就理想流程：
+关键是**订阅**而不是导出。导出一份 `.ics` 只对那一次有效，作业一变就得重导；订阅地址是固定的，背后的内容每天重算一遍推上去，所以你什么都不用做，日历里永远是当前这份清单。
 
-- Tiimo 只管「今天」，喂 12 项跨两周的清单它会全塞当天 → 按天切分
-- Tiimo 看不到题量，估时长偏保守 → 每行自带 `60分钟`
-- Tiimo 不吃 Markdown → 一行一个任务，无标题无表格无序号，连文件名都不算任务名
+排期按「日历上看得下去」设计：
+
+- 作业从每天 19:00 起排成时间块，块与块背靠背，22:30 硬上限
+- 考试建独立事件按真实窗口；超过 6 小时的（实测 37 天的期末）改成截止前提醒块
+- 今天 19:00 前就截止的作业**插队**，标题打 `【今天截止】`——作业从日历上消失是最危险的失败
+- UID 稳定（作业用 taskrefId，考试用「课程名+标题」哈希），否则每天重排会让 iOS 上事件闪跳
+
+另外还输出 `待办清单-*.md`（按紧迫度分五档）、`Tiimo-*.txt`（想用 Tiimo 时间轴时，迁就它「只管今天、不吃 Markdown」的行为）和 `提示词-*.txt`（给别的规划 AI）。
 
 `.ics` 那条路上踩了三个致命坑：换行必须 `\r\n` 且必须 `write_bytes`（`write_text` 在 Windows 会叠成 `\r\r\n`，iOS 整份拒收）、折行按 **75 字节**不是 75 字符（直接切会把汉字劈两半）、时间写 UTC 不写 TZID。
 
@@ -112,7 +113,7 @@ chaoxing-course-downloader  ──登录──▶  ~/.workbuddy/cache/chaoxing/s
         │  下载的 PDF/PPTX                        │ 复用（不重复登录）
         ▼                                        ▼
 chaoxing-self-review  ◀──课件────────  chaoxing-homework-sync
-    复习大纲                                  待办 / Tiimo / 日历
+    复习大纲                                 苹果日历订阅
 ```
 
 - 登录一次，三个 skill 都能用，Cookie 通常撑几天
